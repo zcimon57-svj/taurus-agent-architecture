@@ -9,6 +9,7 @@
 
 | 专题 / 工作线 | 关联 Issue | 核心文档 | 当前状态 | 关联仓库 | 下一步关键动作 |
 |---|---|---|---|---|---|
+| **现状问题全景与根因总账** | [#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11) | [问题全景分析](../docs/overview/PROBLEM-ANALYSIS.md) | `DESIGN_SPEC` | 本仓 | 作为全员对齐起点，联动 `#1`–`#10` 按四步实证逐项销账 |
 | **顶层全景架构与竞争力蓝图** | [#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9) | [竞争力全景](../docs/overview/COMPETITIVENESS.md) · [00 总纲](../docs/architecture/00-master-architecture.md) | `DESIGN_SPEC` | 本仓 | 面向团队与管理层宣讲后续竞争力并锁定 Pod 1–7 专人编制 |
 | **内网首圈最小闭环（MVL）** | [#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9) | [09 MVL 启动指南](../docs/architecture/09-mvp-loop-bootstrap.md) | `EXTERNAL_E2E_VERIFIED`（内网 `NOT_RUN`） | [`taurus-eval`](https://github.com/zcimon57-svj/taurus-eval) | 内网按 Step 1–5 接入硬超时、首尾双锁与第 0 秒旁路黑匣子 |
 | **紧迫 1｜高可靠与 RTO 压降** | [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) | [01 高可靠与 RTO](../docs/architecture/01-reliability-and-rto.md) | `DESIGN_SPEC` / 生产 `NOT_RUN` | `TaurusExpertSystem` / 内部现役仓 | 现网上线 12s 检索熔断、状态机对账与 R4 集群灰度 |

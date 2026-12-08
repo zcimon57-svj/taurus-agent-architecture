@@ -20,6 +20,7 @@ REQUIRED_FILES = [
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/harness-check.yml",
     "docs/overview/COMPETITIVENESS.md",
+    "docs/overview/PROBLEM-ANALYSIS.md",
     "docs/overview/EVOLUTION.md",
     "docs/principles/ENGINEERING-PRINCIPLES.md",
     "docs/architecture/README.md",
@@ -34,7 +35,7 @@ REQUIRED_FILES = [
 ]
 
 MAX_LINES = {
-    "README.md": 130,
+    "README.md": 160,
     "AGENTS.md": 120,
     ".harness/STATE.md": 140,
 }

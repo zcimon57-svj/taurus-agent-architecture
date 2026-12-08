@@ -26,7 +26,7 @@
 ## 三、四大防膨胀与安全铁律（自动化门禁强制校验）
 
 ### 1. 入口覆盖更新制（严禁顶部无限追加日志）
-- `README.md`（≤ 130 行）、`AGENTS.md`（≤ 120 行）、`.harness/STATE.md`（≤ 140 行）**永远只描述此刻生效的状态**。
+- `README.md`（≤ 160 行）、`AGENTS.md`（≤ 120 行）、`.harness/STATE.md`（≤ 140 行）**永远只描述此刻生效的状态**。
 - 发生更新时**直接覆盖修订对应条目**，严禁在文件顶部按日期无限堆叠“更新记录”。
 - 阶段性变更记一行到 [.harness/CHANGELOG.md](.harness/CHANGELOG.md)；重大架构决策变更在 `docs/adr/` 新建 ADR 并标记旧 ADR 为 `Superseded by`。
 

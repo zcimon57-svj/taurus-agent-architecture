@@ -30,6 +30,7 @@
 
 | 序号 | 关联 Issue | 设计文档 | 所属视角 / 战略定位 | 映射固定一级模块 | 核心解决的工程问题 |
 |---|---|---|---|---|---|
+| **前置** | **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)** | **[PROBLEM-ANALYSIS.md](../overview/PROBLEM-ANALYSIS.md)** | **★ 现状问题全景与根因总账** | 全局立项依据 | 四大深水区结构性困局、高可靠生死线断点、十大核心问题总账（`ISS-U2-01..10`）与正交二维定界模型 |
 | **总纲** | **[#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9)** | **[00-master-architecture.md](00-master-architecture.md)** | **顶层全景总设计 + 四步实证铁律 + 双紧迫并行战略** | 五大一级模块全局统筹 | 第一性原理、三大视角全景架构、含 Flight Recorder 与四态路由的全局契约、四步生产实证协议、Pod 1–7 固定专人编制 |
 | **01** | **[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)** | **[01-reliability-and-rto.md](01-reliability-and-rto.md)** | **★ 紧迫方向 1 统筹专项**：稳定可靠、成功率与 RTO 提升 | Agent Manager / Agent Core / MCP接口 / 知识平台 | 全链路硬超时与熔断（WeKnora 12s）、清零 `reconciling` 僵尸单、**旁路 Flight Recorder 与影子伴飞限流防反噬隔离**、贵阳 R4 原子续传 RTO ≤ 60s |
 | **02** | **[#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2)** | **[02-product-experience-and-oncall.md](02-product-experience-and-oncall.md)** | **视角 1**：对外功能体验与产品设计 | 业务接入 / Agent Manager | **统一输入框 M0–M3 自适应交互与一键升级卡片**、全渠道真身份续问、`engine_manifest` 准入、**Oncall 排班植入+原位结单采转折点直产 `GOLD` 真值**、三层看板 |
