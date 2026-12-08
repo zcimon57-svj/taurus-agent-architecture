@@ -1,0 +1,31 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+.vscode/
+.idea/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Secrets & local configs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+
+# Disallowed heavy / transient outputs
+*.pptx
+*.mp4
+*.webm
+*.sqlite
+*.db
+*.tar.gz
+*.zip
+out/
+tmp/
