@@ -1,45 +1,20 @@
 # Taurus Agent Architecture｜智能运维专家系统顶层架构与竞争力蓝图
 
-> **定位**：面向团队共享与跨组宣贯的**唯一架构真源（SSOT）**，聚焦 Taurus 多引擎数据库智能运维专家系统的**现状问题全景、核心竞争力蓝图、大小飞轮工程体系、演进决策（ADR）与执行规划**。纯文本轻量维护，不含个人笔记、本地实验现场与内部原始导出数据。
+> **定位**：面向团队共享与跨组宣贯的**唯一架构真源（SSOT）**，聚焦 Taurus 多引擎数据库智能运维专家系统的**当前架构与问题全景、核心竞争力蓝图、大小飞轮工程体系、演进决策（ADR）与执行规划**。纯文本轻量维护（仅保留 2 张核心原版架构图），不含个人笔记、本地实验现场与内部原始导出数据。
 
 ---
 
-## 一、架构跃迁：当前架构现状（As-Is） vs 目标全景架构（To-Be）
+## 一、架构全景：当前架构 → 五模块总体架构 → 深水区大小飞轮
 
-### 1.1 当前架构现状（As-Is）与六大结构性断点
+### 1.1 当前架构原图（PPT 原版：Portal 承接新入口，执行仍依赖 WebUI 后端）
 
-```mermaid
-flowchart TB
-    subgraph E_IN["多入口割裂 (缺统一体验与真身份续问)"]
-        W["Web Portal\n手选引擎易错配 / 咨询诊断混流"]
-        IM["企业 IM 入口\n经助手账号转发 / 跨端难续问"]
-        OI["旧 Issue / 告警桥接\n独立旧编排链路"]
-    end
+![当前架构：Portal承接新入口，执行仍依赖WebUI后端](docs/assets/arch-current-as-is.png)
 
-    subgraph E_HOST["单机紧耦合运行节点 (高负载 / 无跨节点原子续传)"]
-        PS["Portal Server + 单 Worker + 独立 PG\n[断点1] 缺分级超时与租约对账 -> 易滞留 reconciling 僵尸单\n[断点2] 缺第 0 秒旁路黑匣子 -> 故障恢复后瞬时现场永久湮灭"]
-        C1["引擎 Docker A (TaurusDB/MySQL/PG/DCS...)\n旧 WebUI 后端驱动 Hermes Session\n[断点3] 散落巨型野生 SKILL.md -> 补丁堆叠/过拟合\n[断点4] 无代码级末跳护栏 -> 缺证/401仍可能输出高危建议"]
-    end
+### 1.2 五模块解耦服务化总体架构（PPT 原版）
 
-    subgraph E_DOWN["下游知识与工具 (缺熔断 / 混池 / 报错吞噬)"]
-        WK["WeKnora (按引擎物理硬隔离)\n[断点5] 咨询FAQ与诊断混池 / 衍生引擎知识饥饿 / 长尾超时拖死整单"]
-        MP["共享 MCP + 零散外部封装\n[断点6] 部分工具报错高且静默吞空 / 缺白屏日志沙箱 / 个人Token刷新"]
-        LLM["推理模型中转网关 (单链无分层容灾)"]
-    end
+![总体架构先行：五模块解耦服务化架构](docs/assets/arch-five-module-ppt.png)
 
-    FB["反馈与评测断环: 上升入口弱 -> 真实根因流失私聊 / 缺离线交互评测与防过拟合门禁"]
-
-    W --> PS
-    IM --> PS
-    OI -.->|"绕过 Portal 配额"| C1
-    PS -->|"HTTP 间接驱动 (取消难穿透)"| C1
-    C1 --> WK
-    C1 --> MP
-    C1 --> LLM
-    C1 -.->|"缺结构化真值回流"| FB
-```
-
-### 1.2 目标顶层全景架构（To-Be：三视角 × 大小飞轮 × 六大公共底座）
+### 1.3 深水区升级架构：三视角 × 大小飞轮 × 六大公共底座（To-Be）
 
 ```mermaid
 flowchart TB
@@ -81,12 +56,15 @@ flowchart TB
 
 ---
 
-## 二、四大深水区核心竞争力（为什么难以被单点拼装模仿）
+## 二、核心问题分类速览（详析见 [PROBLEM-ANALYSIS.md](docs/overview/PROBLEM-ANALYSIS.md) · [Issue #11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)）
 
-1. **第 0 秒旁路黑匣子 + 四层离线/影子评测体系** — 破解“故障恢复后现场湮灭、无法交互评测新策略”死结，所有改动量化证明净收益且 `0 负优化`（[问题分析](docs/overview/PROBLEM-ANALYSIS.md) · [详设 03](docs/architecture/03-macro-flywheel-and-release-gate.md)）。
-2. **体验合一 + 后台 M0–M3 自适应分流与硬代码护栏** — 单一入口无感覆盖 3–8s 咨询到深度诊断与原会话热升级；代码层硬锁 CMDB 物理路由、缺证置信度封顶（`τ_cap ≤ 0.45`）与高危指令拦截（[详设 02](docs/architecture/02-product-experience-and-oncall.md) · [详设 04](docs/architecture/04-router-and-guardrail.md)）。
-3. **三源脏语料四态提纯 + 多引擎四维知识网络（ContextBase）** — 逆向锚定编译工单/群聊/终端记录，拒绝烂尾与敷衍毒药，实现多引擎“物理隔离 + 意图门控受控共享”（[详设 06](docs/architecture/06-knowledge-and-contextbase.md) · [详设 10](docs/architecture/10-multi-engine-kb-sharing.md)）。
-4. **Anthropic 三级渐进披露 Skill 治理 + 大小飞轮复利** — `SKILL.md ≤ 200 行` + 单层 `references/` 无损安放偏门经验，强制过 `No-Skill` 基线与同症状异根因对抗消融（[详设 07](docs/architecture/07-skill-governance-and-sandbox.md) · [竞争力全景](docs/overview/COMPETITIVENESS.md)）。
+| 问题分类 | 核心现状痛点（对照五模块架构） | 对应解决 Issue |
+|---|---|---|
+| **1. 架构耦合与单机运维瓶颈** | Portal 仍借旧 WebUI 启会话；管理/调度混在一起；单机共跑引擎/知识/PG，缺乏故障接管与 RTO 保障；长任务黑盒不可见 | [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) · [#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8) |
+| **2. 入口割裂、路由错配与交互体验** | IM 任务记助手账号跨端难续问；手选引擎易错配；咨询与诊断混流；报告可读性差；上升入口弱导致真实根因流失私聊 | [#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2) · [#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4) |
+| **3. 知识混池、活经验难沉淀与跨引擎冲突** | 资料重复/孤岛/缺版本条件；咨询 FAQ 与诊断混池；三源脏语料（敷衍工单/群聊错猜）直灌；衍生引擎知识饥饿与毒药污染 | [#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6) · [#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10) |
+| **4. Skill 膨胀过拟合与缺证乱答** | 野生 Skill 散落无版本、单文件极度膨胀，靠个案补丁堆叠导致“同症状异根因”过拟合退化；缺证或鉴权失败仍自信输出高危建议 | [#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7) · [#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4) |
+| **5. 工具准稳安、代码错版与评测进化断环** | MCP 错参/EOF/报错静默吞空、个人 Token 刷新与越权风险；全仓错版扫代码慢；故障恢复后瞬时现场湮灭导致无法离线交互评测 | [#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5) · [#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3) |
 
 ---
 
@@ -94,7 +72,7 @@ flowchart TB
 
 | 阅读目的 | 推荐入口 |
 |---|---|
-| **★ 1. 先看痛点：现状问题与四大深水区困局全景** | [问题全景与根因分析](docs/overview/PROBLEM-ANALYSIS.md) · [Issue #11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11) |
+| **★ 1. 先看痛点：现状问题与深水区瓶颈全景** | [问题全景与根因分析](docs/overview/PROBLEM-ANALYSIS.md) · [Issue #11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11) |
 | **★ 2. 讲清壁垒：后续核心竞争力与护城河全景** | [核心竞争力与工程护城河](docs/overview/COMPETITIVENESS.md) |
 | **★ 3. 看懂脉络：五阶段架构演进与核心决策** | [五阶段架构演进路线](docs/overview/EVOLUTION.md) · [架构决策记录 ADR](docs/adr/README.md) |
 | **★ 4. 深入设计：顶层总纲与 11 份模块详设** | [全景索引](docs/architecture/README.md) · [00 顶层总纲](docs/architecture/00-master-architecture.md) · [09 首圈 MVL](docs/architecture/09-mvp-loop-bootstrap.md) |
@@ -109,7 +87,7 @@ flowchart TB
 
 | Issue | 类型 / 视角 | 核心内容与关联文档 |
 |---|---|---|
-| **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)** | **问题全景分析** | 四大深水区困局、高可靠生死线与十大核心问题根因总账（[PROBLEM-ANALYSIS.md](docs/overview/PROBLEM-ANALYSIS.md)） |
+| **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)** | **问题全景分析** | 当前架构 7 类基础问题、深水区 5 类工程瓶颈与十大问题总账（[PROBLEM-ANALYSIS.md](docs/overview/PROBLEM-ANALYSIS.md)） |
 | **[#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9)** | **总设计 Epic** | 顶层全景架构、大小飞轮体系、深水区实证与双紧迫总纲（[00 总纲](docs/architecture/00-master-architecture.md) · [09 MVL](docs/architecture/09-mvp-loop-bootstrap.md)） |
 | **[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)** | 紧迫方向 1 / Pod-1 | 高可靠运行时、成功率拉升、RTO 压降与旁路防反噬（[01 详设](docs/architecture/01-reliability-and-rto.md)） |
 | **[#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2)** | 视角 1 / Pod-2 | 统一输入框四态交互、全渠道接入、Oncall 原位结单与看板（[02 详设](docs/architecture/02-product-experience-and-oncall.md)） |

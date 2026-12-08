@@ -5,44 +5,45 @@
 
 ---
 
-## 一、当前系统架构现状（As-Is）与六大结构性断点
+## 一、当前架构原图（PPT 原版）与暴露的 7 类基础问题
 
-在拆解具体问题之前，先把当前系统真实运行的拓扑与 6 处结构性断点摊开看清：
+### 1.1 当前架构原图（Portal 承接新入口，执行仍依赖 WebUI 后端）
 
-```mermaid
-flowchart TB
-    subgraph CUR_IN["现有业务入口 (多入口割裂)"]
-        CW["Web Portal\n用户手选引擎易串台 / 咨询与诊断共用重链"]
-        CIM["企业 IM\n经助手账号调 Portal / 页面可见但难真身份续问"]
-        CIS["旧 Issue / 告警桥接\n独立旧链路 / 绕过 Portal 并发配额"]
-    end
+![当前架构：Portal承接新入口，执行仍依赖WebUI后端](../assets/arch-current-as-is.png)
 
-    subgraph CUR_VM["单机紧耦合宿主机 (多引擎 + 知识库 + PG 共挤单 VM)"]
-        CP["Portal Server + 单 Worker + 独立 PG\n[断点1] 缺外宽内严超时熔断与 lease 对账 -> 异常取消/reconciling 僵尸单\n[断点2] 缺第 0 秒旁路黑匣子 -> 故障 15min 恢复后瞬时内存态永久湮灭"]
-        CE["每引擎 1 个 Docker (经旧 WebUI 后端驱动 Hermes)\n[断点3] 无版本巨型野生 Skill 堆叠 -> 过拟合退化\n[断点4] 无代码级末跳证据护栏 -> 缺证/401 时仍自信给高危建议"]
-    end
+### 1.2 当前架构暴露的 7 类基础问题（对照 PPT《当前问题与解决路径》）
 
-    subgraph CUR_DEP["现有下游依赖"]
-        CWK["WeKnora (1 引擎 1 物理硬隔离库)\n[断点5] 咨询FAQ与诊断混池 + 衍生引擎知识饥饿 + 长尾超时拖死整单"]
-        CMCP["共享 MCP + 零散外部脚本封装\n[断点6] 工具报错吞噬为空数组 + 缺受控白屏日志命令 + 依赖个人凭据刷新"]
-        CLLM["模型中转网关 (单链调用)"]
-    end
-
-    CFB["反馈与评测断环: 上升弱、私聊绕行 -> 极低工单关联率；无离线交互回放 -> 凭感觉打补丁"]
-
-    CW --> CP
-    CIM --> CP
-    CIS -.->|"绕过统一调度"| CE
-    CP -->|"HTTP 间接启动 (取消难穿透)"| CE
-    CE --> CWK
-    CE --> CMCP
-    CE --> CLLM
-    CE -.->|"无闭环评测与真值回流"| CFB
-```
+| 问题类别 | 当前具体现象 / 待补项 | 期望解决方向 | 对应专题 Issue |
+|---|---|---|---|
+| **1. 代码与接口耦合** | 新 Portal 仍借旧 WebUI 后端启会话；管理 API 与执行调度混在一起 | 拆管理 API / Worker 调度 / Agent Core，保留旧接口兼容，旧后端退役后仍可查历史与续问 | [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) · [#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8) |
+| **2. 身份与后续交互** | 企业 IM 任务记在助手账号，网页能查但不能追问；缺项、补充与真取消状态不清晰 | 绑定真实用户实现同人跨入口续问；明确补充是否采用、取消是否真正穿透停止 | [#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2) · [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) |
+| **3. 图片、资料与 Skill 管理** | 图片显示与持久引用不稳定；野生 Skill 散落在容器且无统一版本 | 统一文件 ID/权限/保留策略；Skill 按版本治理发布、加载并在报告中可追溯 | [#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2) · [#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7) |
+| **4. 知识与来源不足** | 资料重复、解析错误、知识孤岛与版本适用条件缺失；活经验难沉淀 | 清洗去噪、补全版本与适用域前缀、打通受控活语料提纯与对照测试 | [#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6) · [#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10) |
+| **5. 工具差异与安全边界** | 外部封装与自研工具并存，个人 Token 仍需刷新；缺白屏安全限制与防注入 | 优先切机机账号并保留用户审计；统一 MCP 安全网关、白名单与 SQL AST 只读硬拦截 | [#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5) |
+| **6. 评分与效果闭环跟踪** | 反馈缺少评分、统计、低分归因及专家处理闭环，难以客观评估版本进退 | 建立 Oncall 原位结单真值流转 + 统一自动评测与版本回归对照门禁 | [#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2) · [#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3) |
+| **7. 单机瓶颈与运维职责** | 多引擎、知识库与 PG 共挤单台 VM；故障接管、扩容与换包回退机制待落实 | 迁云数据库 PG + 节点列表弹性扩展 + 原子续传恢复、滚动发版与 10s 回退 | [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) · [#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8) |
 
 ---
 
-## 二、问题全景因果地图（从表层症状 → 深水区根因 → 架构解题映射）
+## 二、五模块总体架构（PPT 原版）与深水区 5 类核心工程瓶颈
+
+### 2.1 五模块解耦服务化总体架构（PPT 原版）
+
+![总体架构先行：五模块解耦服务化架构](../assets/arch-five-module-ppt.png)
+
+### 2.2 深水区 5 类核心工程瓶颈（对照 PPT《深水区五大核心工程突破》）
+
+| 核心突破维度 | 锚定模块 | 深水区具体问题（提炼观点 : 具体痛点） | 系统解法与对应 Issue |
+|---|---|---|---|
+| **1. 诊断准确率跃升** | 模块 `[4]` / `[3]` | • **知识提质/活经验/进化难**：手册滞后、活经验进不来，文件式库管不住记忆/Skill 倒逼建 Agent 数据底座<br>• **检索混淆与缺证乱答**：路由与库内召回混用漏步骤，缺日志证据仍敢强行编造 | 活语料四态提纯 + ContextBase（[#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6) · [#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)）+ 两级检索与数学置信封顶门禁（[#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4)） |
+| **2. 工具高准稳安** | 模块 `[5]` MCP | • **选错与断流低效**：百余接口裸包致错参，时区偏移/EOF/静默 0 结果频发<br>• **生产越权风险**：绝不容许一次误写、注入或全表大查询拖垮现网 | 统一 MCP 网关契约治准与稳（预算 / `NotFor` / 治 EOF）+ 纵深安全硬拦截（[#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5)） |
+| **3. 代码分级定界** | 模块 `[3]` + 代码源 | • **全仓错版拖慢**：百万行大仓扫得慢，拿 master 分支看老实例经常判反<br>• **运维研发目标割裂**：值班等不起半小时啃代码，关键要快恢与无损交研发修 Bug | CMDB 版本精确锚定 Commit + Worktree 快照 + L1 分钟快恢 / L2 研发定界回流（[#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4) · [#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6)） |
+| **4. 生产高可靠观测** | 模块 `[2]` + 监控 | • **变更窗口严苛**：任务一旦中断立刻引发人工升级单爆增<br>• **长任务黑盒盲区**：长耗时任务卡在排队、模型还是哪条 MCP 不可见 | 云 PG 幂等 `claim` 原子续传 + 引擎容器硬隔离 + Phoenix 请求级 Trace & Grafana 监控（[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) · [#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8)） |
+| **5. 自进化与规模复用** | 模块 `[1]` -> 全局 | • **进化失真与片面**：半成品易反污染，靠零散补文档和叠 Prompt 越改越脆<br>• **跨引擎/跨团队复用难**：其他引擎与兄弟团队缺人力啃底座与评测，难低成本复用 | 闭环语料准入 + 三轨协同进化 + 大小飞轮四层评测总门禁 + 底座直接复用与方法论复制（[#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3) · [#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7) · [#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9)） |
+
+---
+
+### 2.3 问题全景因果地图（表层症状 → 深水区困局 → 架构解题映射）
 
 ```mermaid
 flowchart LR

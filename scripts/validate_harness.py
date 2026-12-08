@@ -58,7 +58,7 @@ FORBIDDEN_PATTERNS = [
     ("personal_real_name", re.compile(r"马明迪|(?<!告警)(?<!流量)洪峰(?!限流|演进)")),
 ]
 
-LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
+LINK_RE = re.compile(r"!?\[[^\]]+\]\(([^)]+)\)")
 
 
 def check_required_files(errors: list[str]) -> None:
