@@ -36,7 +36,34 @@
 
 保持项目固定五大一级业务架构模块（**业务接入、Agent Manager、Agent Core、知识平台、MCP接口**），三大视角完整协同拓扑如下：
 
-### 2.1 三大视角全景系统架构图
+### 2.0 当前架构现状（As-Is）与结构性瓶颈基线
+
+为了看清本次顶层架构升级改在哪里，先对照当前系统运行架构与 6 处核心断点（详细根因见 [PROBLEM-ANALYSIS.md](../overview/PROBLEM-ANALYSIS.md) / **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)**）：
+
+```mermaid
+flowchart TB
+    subgraph ASIS_IN["现有入口 (割裂 / 混流)"]
+        A1["Web Portal (手选引擎易错配 / 咨询诊断混流)"]
+        A2["企业 IM (助手账号代发 / 跨端难续问)"]
+        A3["旧 Issue 链 (独立编排 / 绕过统一配额)"]
+    end
+    subgraph ASIS_VM["现有单机紧耦合节点 (无原子续传 / 无黑匣子)"]
+        AP["Portal Server + 单 Worker + 独立 PG\n无分级超时熔断 · 易留 reconciling · 缺 T=0 黑匣子快照"]
+        AE["每引擎独立 Docker (旧 WebUI 后端驱动 Hermes)\n巨型野生 Skill 过拟合 · 无代码级末跳证据护栏"]
+    end
+    subgraph ASIS_DEP["现有下游"]
+        AWK["WeKnora 硬隔离库 (混池噪声 / 长尾超时 / 衍生引擎知识饥饿)"]
+        AMCP["共享 MCP 封装 (报错吞噬 / 缺白屏日志命令 / 个人凭据)"]
+    end
+    A1 --> AP
+    A2 --> AP
+    A3 -.-> AE
+    AP -->|"旧 HTTP 间接驱动"| AE
+    AE --> AWK
+    AE --> AMCP
+```
+
+### 2.1 目标三大视角全景系统架构图（To-Be）
 
 ```mermaid
 flowchart TB

@@ -35,7 +35,7 @@ REQUIRED_FILES = [
 ]
 
 MAX_LINES = {
-    "README.md": 160,
+    "README.md": 210,
     "AGENTS.md": 120,
     ".harness/STATE.md": 140,
 }

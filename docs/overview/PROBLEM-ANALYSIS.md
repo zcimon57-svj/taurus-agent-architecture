@@ -5,7 +5,44 @@
 
 ---
 
-## 一、问题全景因果地图（从表层症状 → 深水区根因 → 架构解题映射）
+## 一、当前系统架构现状（As-Is）与六大结构性断点
+
+在拆解具体问题之前，先把当前系统真实运行的拓扑与 6 处结构性断点摊开看清：
+
+```mermaid
+flowchart TB
+    subgraph CUR_IN["现有业务入口 (多入口割裂)"]
+        CW["Web Portal\n用户手选引擎易串台 / 咨询与诊断共用重链"]
+        CIM["企业 IM\n经助手账号调 Portal / 页面可见但难真身份续问"]
+        CIS["旧 Issue / 告警桥接\n独立旧链路 / 绕过 Portal 并发配额"]
+    end
+
+    subgraph CUR_VM["单机紧耦合宿主机 (多引擎 + 知识库 + PG 共挤单 VM)"]
+        CP["Portal Server + 单 Worker + 独立 PG\n[断点1] 缺外宽内严超时熔断与 lease 对账 -> 异常取消/reconciling 僵尸单\n[断点2] 缺第 0 秒旁路黑匣子 -> 故障 15min 恢复后瞬时内存态永久湮灭"]
+        CE["每引擎 1 个 Docker (经旧 WebUI 后端驱动 Hermes)\n[断点3] 无版本巨型野生 Skill 堆叠 -> 过拟合退化\n[断点4] 无代码级末跳证据护栏 -> 缺证/401 时仍自信给高危建议"]
+    end
+
+    subgraph CUR_DEP["现有下游依赖"]
+        CWK["WeKnora (1 引擎 1 物理硬隔离库)\n[断点5] 咨询FAQ与诊断混池 + 衍生引擎知识饥饿 + 长尾超时拖死整单"]
+        CMCP["共享 MCP + 零散外部脚本封装\n[断点6] 工具报错吞噬为空数组 + 缺受控白屏日志命令 + 依赖个人凭据刷新"]
+        CLLM["模型中转网关 (单链调用)"]
+    end
+
+    CFB["反馈与评测断环: 上升弱、私聊绕行 -> 极低工单关联率；无离线交互回放 -> 凭感觉打补丁"]
+
+    CW --> CP
+    CIM --> CP
+    CIS -.->|"绕过统一调度"| CE
+    CP -->|"HTTP 间接启动 (取消难穿透)"| CE
+    CE --> CWK
+    CE --> CMCP
+    CE --> CLLM
+    CE -.->|"无闭环评测与真值回流"| CFB
+```
+
+---
+
+## 二、问题全景因果地图（从表层症状 → 深水区根因 → 架构解题映射）
 
 ```mermaid
 flowchart LR
@@ -47,7 +84,7 @@ flowchart LR
 
 ---
 
-## 二、四大深水区结构性困局解剖
+## 三、四大深水区结构性困局解剖
 
 如果只停留在“零散修几个 MCP、洗一批文档、加几段 Prompt、搭一套静态题库”的表层动作，系统必然陷入以下四个深水区死结：
 
@@ -74,7 +111,7 @@ flowchart LR
 
 ---
 
-## 三、紧迫方向 1：可用性与高可靠生死线断点（对应 [Issue #1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)）
+## 四、紧迫方向 1：可用性与高可靠生死线断点（对应 [Issue #1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)）
 
 在一线高频使用场景下，若基础稳定性不过生死线，就没有真实流量和系统内规范上升，飞轮根本转不起来：
 
@@ -87,7 +124,7 @@ flowchart LR
 
 ---
 
-## 四、紧迫方向 2：十大已知模块核心问题总账（`ISS-U2-01` ~ `ISS-U2-10`）
+## 五、紧迫方向 2：十大已知模块核心问题总账（`ISS-U2-01` ~ `ISS-U2-10`）
 
 | 问题编号 | 归属模块 | 抽象问题定义与根因 | 对应解决 Issue | 销账硬验收门槛 |
 |---|---|---|---|---|
@@ -104,7 +141,7 @@ flowchart LR
 
 ---
 
-## 五、正交二维错因定界模型（彻底终结模块间扯皮）
+## 六、正交二维错因定界模型（彻底终结模块间扯皮）
 
 为避免“拿到错单后 MCP、知识、Skill、模型各执一词”，我们建立 **「发生阶段 × 责任归属」正交二维定界体系**（详见 [error-analysis-methodology.md](../playbooks/error-analysis-methodology.md) · [diagnosis-eval-playbook.md](../playbooks/diagnosis-eval-playbook.md)）：
 
@@ -125,7 +162,7 @@ flowchart TD
 
 ---
 
-## 六、问题 → 解决方案 → 专项 Issue 完整追溯表
+## 七、问题 → 解决方案 → 专项 Issue 完整追溯表
 
 | 问题域 | 对应总纲与专题文档 | 跟踪 Issue | 当前工程状态 |
 |---|---|---|---|
