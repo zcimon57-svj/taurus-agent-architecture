@@ -1,34 +1,34 @@
-# 演进路线图与执行节奏（ROADMAP）
+# 演进路线图与优先级攻关节奏（ROADMAP）
 
-本路线图采用 **「MVL 首圈点火 → 双紧迫并行止血与 ContextBase 切换 → 五大模块小飞轮固化与多引擎复制」** 三阶段递进，确保每一步都有可验证的业务净收益。
-
----
-
-## 阶段 1｜MVL 最小可运行正循环点火（5–7 天）
-
-- **目标**：用最低改造成本跨过可用性生死线、埋下不可再生的故障快照，并在 `1 个主力引擎 × 1 个高频症状域` 跑通第一圈完整闭环。
-- **核心动作**（详设见 [09-mvp-loop-bootstrap.md](../docs/architecture/09-mvp-loop-bootstrap.md)）：
-  1. **Day 1–2 全引擎薄护栏止血**：知识库 `12s` 硬超时降级（0 重试）+ MCP/Run 预算收尾 + 首跳 CMDB 物理路由强纠偏 + 末跳 `τ_cap ≤ 0.45` 缺证封顶与高危写操作硬剥离。
-  2. **Day 2 埋下第 0 秒旁路黑匣子（Flight Recorder）**：Fail-Open 异步冻存 6–8 个瞬时内存视图（实例 60s 防抖、0 阻塞主链）。
-  3. **Day 3–4 单点打穿制造环**：导出靶向错单与会诊记录 → `counterfactual-localize` 定界 → `distill-compile` 四态提纯 → 重写为 Anthropic 三级渐进披露 Skill（`≤ 200 行`）并过 `skill-lint`。
-  4. **Day 5–7 离线虚拟回放 + 在线影子净胜上线**：在已恢复故障上通过 `VirtualMCPReplayGateway` 跑三集防过拟合消融（靶向集 + 同症状异根因对抗集 + Holdout），再经共享缓存只读影子伴飞净胜后拨动指针上线。
+本路线图严格按 **「先拿领导和一线最直观体感（P0-1 前端/模板/运营） + 立刻过可用性生死线并埋黑匣子（P0-2） + 立住评测标尺与代码排查（P0-3） → 并行打穿 MCP/知识/ContextBase/Skill（P0-4~P0-6） → 底座固化与多引擎复制（P1）」** 推进。
 
 ---
 
-## 阶段 2｜双紧迫方向止血 + ContextBase 双写切换（W1–W2）
+## Wave 1｜立竿见影 + 过生死线 + 立标尺（W1：Day 1–7，P0-1 ~ P0-3 最高优先）
 
-- **紧迫方向 1（高可靠与 RTO · [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)）**：
-  - 全链路超时与三态熔断器、确定性状态机 + `RunReconciler` 清零僵尸单、真取消穿透、机机账号双缓冲续期、R4 解耦底座集群灰度（崩溃自动续传 `RTO ≤ 60s`，滚动发版 `RTO = 0s`）。
-- **紧迫方向 2（十大核心缺陷清零 · [#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3)）**：
-  - 端到端输出链路与“人话”结构化卡片重构、跨引擎路由错配清零、MCP 高频报错与白屏化原子命令红队上线、巨型单文件 Skill 瘦身 ≥ 65%、咨询/诊断知识分池清洗、Oncall 原位结单拉升工单关联率至 `≥ 60%`。
-- **ContextBase 双写切换专项（[#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)）**：
-  - 仅接入 **Knowledge Bank**（精选诊断文档按需开 Wiki）与 **Governed Skill Space**（彻底剔除 Memory 模块）；
-  - 首批以 **TaurusDB + MySQL** 执行 WeKnora 主写 + ContextBase 异步双写（Fail-Open）与 `weknora | dual_read | contextbase` 10 秒一键回切切换。
+- **`P0-1` 前端交互、结构化“人话”答题模板与三层运营看板**（[#12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12) · [11 详设](../docs/architecture/11-frontend-ux-answer-template-and-ops-portal.md)）：
+  - 清理起点 Prompt 冲突模板，取消后端硬截断与破坏表格正则，拆出 `agent_raw_output / summary_short / tool_trace` 三字段无损透传；
+  - 上线 4 段式“人话”结论卡片 + 透明进度条 + `[E#]` 证据抽屉 + `M3→M2` 原会话热升级；
+  - 率先落地 **L1 领导价值总览页** 与 **L2 质量飞轮运营页**，同步接入一键带证升单与 Oncall 原位结单。
+- **`P0-2` 现网高可靠止血 + 首尾双代码锁 + 第 0 秒黑匣子**（[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) · [#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4)）：
+  - WeKnora `12s` 硬超时熔断降级（0 重试）+ `175s` 预算收尾 + 清零 `reconciling` 僵尸单；
+  - 首跳 CMDB 物理引擎强纠偏 + `M0` 静态咨询 `8s` 快道；末跳 `τ_cap ≤ 0.45` 缺证硬封顶与高危指令硬剥离；
+  - **尽早埋下 50 行 Fail-Open 第 0 秒旁路黑匣子**（实例 60s 防抖、0 阻塞），止住每日真故障现场流失。
+- **`P0-3` 评测体系落地与现网 6 跳代码排查**（[#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3) · [12 实战手册](../docs/architecture/12-evaluation-engineering-and-code-audit.md)）：
+  - 完成 6 跳现网代码体检并落地 `/api/eval/diagnose`、`TraceBundleEmitter` 与 MCP 时间窗参数化；
+  - 用 `taurus-eval` 跑通统一过程审计主链、跨系统匿名盲测与首批 `Tier 0 GOLD` 基准集（6:4 隔离 `dev/holdout`）。
 
 ---
 
-## 阶段 3｜五大模块小飞轮固化与全引擎规模复制（W3+ 持续演进）
+## Wave 1–2｜核心诊断质量打穿与 ContextBase 两周双写（W1–W2，P0-4 ~ P0-6 并行）
 
-- **固定专题编制（Pod 1–Pod 7）**：从救火式单点修补升级为五大模块独立小飞轮持续运转（路由护栏 / MCP 网关与沙箱 / 知识四态提纯与多引擎共享 / 三级渐进 Skill 治理 / 共同底座与观测）。
-- **四步生产实证铁律常态化**：所有策略优化 PR 强制具备《问题存在性实证卡》+ 单变量三集消融 + 共享缓存影子净收益账本。
-- **全引擎低成本扩面与告警联动**：按 `engine_manifest` 模板化批量复制至 PG / DCS 及全量数据库引擎；接入监控告警自动预诊断（面对大告警洪峰平滑限流排队）。
+- **`P0-4` MCP 网关加固与白屏安全命令**（[#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5)）：白屏原子 Linux 命令过 35+ 红队拦截上线；消灭吞错空返与高频报错 Top 10；四引擎 T=0 快照束与时间窗参数化就绪。
+- **`P0-5` 知识分池清洗与 ContextBase 双写切换**（[#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6) · [#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)）：物理切分咨询/诊断池，启用四维正交受控共享网关；按两周计划推进 TaurusDB+MySQL 的 **WeKnora 主写 + ContextBase 异步双写（Fail-Open + 10s 回切，剔除 Memory）**。
+- **`P0-6` Anthropic 三级渐进 Skill 治理与 Prompt 瘦身**（[#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7)）：选 `1 个主力引擎 × 1 个高频症状域` 砍掉超长静态文本，跑通 `SKILL.md ≤ 200 行 + references/` + `VirtualMCPReplayGateway` 三集防过拟合消融后向全引擎复制。
+
+---
+
+## Wave 2–3｜公共底座固化、影子伴飞与多引擎规模复制（W3+，P1 推进 / P2 后置）
+
+- **`P1` 六大共同底座与自动化发布**（[#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8)）：固化黑匣子对象存储（180 天留存）、共享缓存只读影子伴飞（15% 活故障双盲净胜）、分层星座模型容灾、L3 全链排障页与 GitOps 10 秒一键回滚。
+- **`P2` 后置参考（非当前重点）**：Agent Manager / Core R4 深度架构重写与全量多 VM 迁流已保留在外部参考仓 `TaurusExpertSystem/docs/r4/`，仅按需摘取稳定性子机制，不抢占 P0 主线攻关人力。

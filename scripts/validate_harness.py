@@ -27,6 +27,8 @@ REQUIRED_FILES = [
     "docs/architecture/00-master-architecture.md",
     "docs/architecture/09-mvp-loop-bootstrap.md",
     "docs/architecture/10-multi-engine-kb-sharing.md",
+    "docs/architecture/11-frontend-ux-answer-template-and-ops-portal.md",
+    "docs/architecture/12-evaluation-engineering-and-code-audit.md",
     "docs/plans/README.md",
     "docs/plans/contextbase-dual-write.md",
     "docs/plans/master-tasks.csv",

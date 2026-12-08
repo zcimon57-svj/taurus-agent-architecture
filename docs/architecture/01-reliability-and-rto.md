@@ -8,6 +8,20 @@
 
 ---
 
+## 〇、本模块工程攻关七要素总卡（优先级：`P0-2 · Wave 1 现网止血优先`）
+
+| 维度 | 具体工程落点（不讲空话） |
+|---|---|
+| **1. 硬目标** | 服务可用率 `≥ 99.9%`，非用户主动取消异常中断率 `< 1.0%`，滞留 `> 300s` 僵尸单 `= 0`；WeKnora `12s` 硬熔断降级（0 重试）不拖死 MCP；进程崩溃自动续传 `RTO ≤ 60s`，滚动发版 `RTO = 0s`，云 PG 切换 `RTO ≤ 2 min`，旁路黑匣子/影子对主链 `0ms` 阻塞。 |
+| **2. 历史架构（As-Is）** | Portal + 单 Worker + 独立 PG + 多引擎容器 + WeKnora 共挤单机；下游缺硬超时预算；无 `lease / fencing_token` 巡检对账；取消仅改 DB 状态不穿透杀底层进程；依赖个人短期 Token。 |
+| **3. 目标架构（To-Be）** | **当前核心攻关（P0-2）**：在现网低侵入套入**外宽内严超时预算（总 210s / 检索 12s / MCP 15–25s / 175s 预算收尾）+ 三态熔断器 + `RunReconciler` 僵尸单巡检 + 真取消穿透 + 旁路四闸隔离**；中长期按需借鉴外部参考仓 [`TaurusExpertSystem/docs/r4/`](https://github.com/mamingdi07-dot/TaurusExpertSystem/blob/dev/manager-core-20261116/docs/README.md) 的集群续传机制（`P2` 后置参考，不抢占当前主线）。 |
+| **4. 遇到过的真实问题** | 知识库百秒级长尾超时拖死整单；高比例 `cancel_requested / reconciling / interrupted` 僵尸单；个人 Token 过期触发批量 401；`finish_reason == "length"` 静默截断；单机单引擎打满内存连带拖垮全平台。 |
+| **5. 单点解决能做什么 & 已改进什么** | • **单点可解**：先在现网代码里加 12s 检索超时、175s 预算收尾和 `reconciling` 定时清理，1–2 天即可止血大面积卡单。<br>• **单点天花板**：不完成 R4 双持久边界与容器资源硬隔离，单机挂了还是全停、双节点并发仍会重复启动。<br>• **已改进**：外部参考仓已完成 R4 双 Manager 接管、持久 Outbox、Core PG 执行权账本与 20 项缺陷修复；`taurus-eval` 已实现 Fail-Open 防抖 `FlightRecorder` 与影子熔断器。 |
+| **6. 整体系统怎么彻底解决** | `portal.runs` 扩 `lease_owner / lease_expires_at / fencing_token / cancel_state` 字段 + 10s 心跳续租 + 15s `RunReconciler`；业务与 Paperclip 调度解耦并按引擎容器硬配额部署；上线 `CredentialKeeper` 双缓冲机机账号续期；按 `DCS → PG → MySQL → TaurusDB` 分批切流。 |
+| **7. 本模块小飞轮 vs 整体大飞轮** | • **本模块小飞轮**：每次调度/运行时/上游组件升级自动跑混沌故障矩阵（慢检索注入、CLI 挂死、`kill -9` 续传、滚动发版、单容器 OOM、PG 主备切），守住稳定性底线。<br>• **整体大飞轮**：本模块过生死线后提供稳定流量、无反噬第 0 秒黑匣子采集、共享缓存影子伴飞与 10s 原子回滚，是质量大飞轮能转起来的物理前提。 |
+
+---
+
 ## 一、现状痛点基线与根因解剖
 
 根据 2026-12-01 内部生产运行实测数据，当前系统在**服务稳定性、端到端执行成功率与故障恢复时间（RTO）**上存在五大致命风险：

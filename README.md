@@ -72,32 +72,29 @@ flowchart TB
 
 | 阅读目的 | 推荐入口 |
 |---|---|
-| **★ 1. 先看痛点：现状问题与深水区瓶颈全景** | [问题全景与根因分析](docs/overview/PROBLEM-ANALYSIS.md) · [Issue #11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11) |
+| **★ 1. 先看痛点：现状问题、7类基础问题与深水区瓶颈** | [问题全景与根因分析](docs/overview/PROBLEM-ANALYSIS.md) · [Issue #11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11) |
 | **★ 2. 讲清壁垒：后续核心竞争力与护城河全景** | [核心竞争力与工程护城河](docs/overview/COMPETITIVENESS.md) |
-| **★ 3. 看懂脉络：五阶段架构演进与核心决策** | [五阶段架构演进路线](docs/overview/EVOLUTION.md) · [架构决策记录 ADR](docs/adr/README.md) |
-| **★ 4. 深入设计：顶层总纲与 11 份模块详设** | [全景索引](docs/architecture/README.md) · [00 顶层总纲](docs/architecture/00-master-architecture.md) · [09 首圈 MVL](docs/architecture/09-mvp-loop-bootstrap.md) |
-| **★ 5. 推进落地：执行计划、任务矩阵与评测手册** | [计划索引](docs/plans/README.md) · [ContextBase 双写计划](docs/plans/contextbase-dual-write.md) · [评测手册索引](docs/playbooks/README.md) |
-| **★ 6. 常青准则与协同控制面** | [第一性工程原则](docs/principles/ENGINEERING-PRINCIPLES.md) · [当前状态](.harness/STATE.md) · [路线图](.harness/ROADMAP.md) · [AGENTS.md](AGENTS.md) |
+| **★ 3. P0-1 重点专项：前端交互、人话答题模板与三层运营页** | [11 前端/模板/运营详设](docs/architecture/11-frontend-ux-answer-template-and-ops-portal.md) · [Issue #12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12) |
+| **★ 4. P0-3 评测攻关：评测怎么做 + 现网代码 6 跳排查与能力实现** | [12 评测实战与代码排查手册](docs/architecture/12-evaluation-engineering-and-code-audit.md) · [评测手册索引](docs/playbooks/README.md) |
+| **★ 5. 深入设计：顶层总纲、优先级排期与全套模块详设** | [全景索引](docs/architecture/README.md) · [00 顶层总纲](docs/architecture/00-master-architecture.md) · [09 首圈 MVL](docs/architecture/09-mvp-loop-bootstrap.md) |
+| **★ 6. 演进决策、活跃计划与协同控制面** | [演进路线](docs/overview/EVOLUTION.md) · [ADR](docs/adr/README.md) · [计划索引](docs/plans/README.md) · [当前状态](.harness/STATE.md) · [AGENTS.md](AGENTS.md) |
 
 ---
 
-## 四、四仓协同拓扑与专题 Issues 总览
+## 四、四仓协同拓扑与模块攻关优先级（按优先级排序）
 
-完整协作边界见 [.harness/REPO-TOPOLOGY.md](.harness/REPO-TOPOLOGY.md)：**本仓（架构真源）** ↔ [`TaurusExpertSystem`](https://github.com/mamingdi07-dot/TaurusExpertSystem)（外部 R4 原型与内部指南） ↔ [`taurus-eval`](https://github.com/zcimon57-svj/taurus-eval)（零依赖评测引擎与 MVL 预制模块） ↔ `RSIXDB/hindsight`（ContextBase 底座）。
+完整协作边界见 [.harness/REPO-TOPOLOGY.md](.harness/REPO-TOPOLOGY.md)：**本仓（架构真源）** ↔ [`TaurusExpertSystem`](https://github.com/mamingdi07-dot/TaurusExpertSystem)（外部 R4 原型，P2 按需参考） ↔ [`taurus-eval`](https://github.com/zcimon57-svj/taurus-eval)（零依赖评测引擎与 MVL 预制模块） ↔ `RSIXDB/hindsight`（ContextBase 底座）。
 
-| Issue | 类型 / 视角 | 核心内容与关联文档 |
-|---|---|---|
-| **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)** | **问题全景分析** | 当前架构 7 类基础问题、深水区 5 类工程瓶颈与十大问题总账（[PROBLEM-ANALYSIS.md](docs/overview/PROBLEM-ANALYSIS.md)） |
-| **[#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9)** | **总设计 Epic** | 顶层全景架构、大小飞轮体系、深水区实证与双紧迫总纲（[00 总纲](docs/architecture/00-master-architecture.md) · [09 MVL](docs/architecture/09-mvp-loop-bootstrap.md)） |
-| **[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)** | 紧迫方向 1 / Pod-1 | 高可靠运行时、成功率拉升、RTO 压降与旁路防反噬（[01 详设](docs/architecture/01-reliability-and-rto.md)） |
-| **[#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2)** | 视角 1 / Pod-2 | 统一输入框四态交互、全渠道接入、Oncall 原位结单与看板（[02 详设](docs/architecture/02-product-experience-and-oncall.md)） |
-| **[#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3)** | 视角 2.1 / Pod-3 | 整体大飞轮、四层离线/影子评测、反事实定界与总门禁（[03 详设](docs/architecture/03-macro-flywheel-and-release-gate.md)） |
-| **[#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4)** | 视角 2.2A&E / Pod-4 | 引擎物理路由、M0–M3 自适应分流与末跳证据护栏（[04 详设](docs/architecture/04-router-and-guardrail.md)） |
-| **[#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5)** | 视角 2.2B / Pod-5 | MCP 统一网关、第 0 秒快照束、Tool Search 与白屏沙箱（[05 详设](docs/architecture/05-mcp-gateway-and-sandbox.md)） |
-| **[#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6)** | 视角 2.2C / Pod-6 | 咨询/诊断双池隔离、三源四态提纯与多引擎共享（[06 详设](docs/architecture/06-knowledge-and-contextbase.md) · [10 多引擎共享](docs/architecture/10-multi-engine-kb-sharing.md)） |
-| **[#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7)** | 视角 2.2D / Pod-7 | Anthropic 三级渐进披露 Skill 治理与防过拟合消融沙箱（[07 详设](docs/architecture/07-skill-governance-and-sandbox.md)） |
-| **[#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8)** | 视角 3 / Pod-1&3 | 六大共同底座（黑匣子存储 / 虚拟回放 / 共享缓存影子 / 10s 回滚）（[08 详设](docs/architecture/08-shared-foundation-and-infra.md)） |
-| **[#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)** | 双写切换专项 | Taurus 接入 ContextBase 两周硬执行计划（[双写切换计划](docs/plans/contextbase-dual-write.md)） |
+| 优先级 | Issue | 专题模块 | 核心落地交付与文档 |
+|---|---|---|---|
+| **总账** | **[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)** · **[#9](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/9)** | **问题全景 & 顶层总纲** | 7类现状问题+5类深水区瓶颈（[PROBLEM-ANALYSIS](docs/overview/PROBLEM-ANALYSIS.md)） · 总纲（[00](docs/architecture/00-master-architecture.md) · [09 MVL](docs/architecture/09-mvp-loop-bootstrap.md)） |
+| **P0-1** | **[#12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12)** · **[#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2)** | **前端交互、人话答题模板与三层运营页** | 领导重点：单一入口四态交互、4段式模板无损透传、L1/L2/L3 运营看板与 Oncall 结单（[11 详设](docs/architecture/11-frontend-ux-answer-template-and-ops-portal.md) · [02](docs/architecture/02-product-experience-and-oncall.md)） |
+| **P0-2** | **[#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1)** · **[#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4)** | **现网止血高可靠 + 路由/护栏 + T=0 黑匣子** | 12s 检索熔断、清僵尸单、CMDB 物理纠偏、`τ_cap ≤ 0.45` 缺证封顶、50行黑匣子埋点（[01](docs/architecture/01-reliability-and-rto.md) · [04](docs/architecture/04-router-and-guardrail.md)） |
+| **P0-3** | **[#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3)** | **评测体系实战 + 现网 6 跳代码排查与能力** | 四层离线/影子评测、代码 6 跳体检清单与 6 项评测基础设施能力实现（[12 实战手册](docs/architecture/12-evaluation-engineering-and-code-audit.md) · [03](docs/architecture/03-macro-flywheel-and-release-gate.md)） |
+| **P0-4** | **[#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5)** | **MCP 网关加固、错误归一化与白屏安全命令** | 消灭吞错空返、白屏 Linux 命令红队上线、四引擎 T=0 快照束与时间窗参数化（[05 详设](docs/architecture/05-mcp-gateway-and-sandbox.md)） |
+| **P0-5** | **[#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6)** · **[#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)** | **知识双池隔离、四态提纯与 ContextBase 双写** | 咨询/诊断物理分池、多引擎受控共享、两周双写切换 Fail-Open + 10s 回切（[06](docs/architecture/06-knowledge-and-contextbase.md) · [10](docs/architecture/10-multi-engine-kb-sharing.md) · [双写计划](docs/plans/contextbase-dual-write.md)） |
+| **P0-6** | **[#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7)** | **Anthropic 三级渐进 Skill 治理与 Prompt 瘦身** | 砍超长静态文本，`SKILL.md ≤ 200 行` + `references/` + 反例消融门禁（[07 详设](docs/architecture/07-skill-governance-and-sandbox.md)） |
+| **P1** | **[#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8)** | **六大共同底座、影子伴飞与 10s 原子回滚** | 黑匣子长期存储、共享缓存影子伴飞、双层观测与 GitOps 原子回滚（[08 详设](docs/architecture/08-shared-foundation-and-infra.md)） |
 
 ---
 

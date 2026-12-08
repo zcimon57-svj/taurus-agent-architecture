@@ -48,6 +48,30 @@
 
 ![总体架构先行：五模块解耦服务化架构](../assets/arch-five-module-ppt.png)
 
+- **P0-1 前端交互、人话答题模板与三层运营看板专项**：详见 **[11-frontend-ux-answer-template-and-ops-portal.md](11-frontend-ux-answer-template-and-ops-portal.md)**（关联 **[Issue #12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12)**，领导最关注的一线交互、4 段式答题模板无损链路与 L1/L2/L3 运营页）。
+- **P0-3 评测体系实战与现网代码 6 跳排查/能力实现手册**：详见 **[12-evaluation-engineering-and-code-audit.md](12-evaluation-engineering-and-code-audit.md)**（四层评测实操命令、6 跳现网代码排查清单与 6 项代码能力规格）。
+
+### 2.0.1 全局模块优先级排序（我们优先干什么、后置什么）
+
+| 优先级 / 波次 | 模块专题 | 对应文档 & Issue | 为什么排在这个优先级 |
+|---|---|---|---|
+| **P0-1 · Wave 1** | **前端交互、人话答题模板与三层运营看板** | [11 详设](11-frontend-ux-answer-template-and-ops-portal.md) · [#12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12) / [#2](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/2) | 领导最关注、一线体感最直接；3–5 天去截断+改模板立竿见影，L1/L2 运营页直接支撑汇报与日常盯盘 |
+| **P0-2 · Wave 1** | **现网止血高可靠 + 首尾硬代码锁 + T=0 黑匣子** | [01 详设](01-reliability-and-rto.md) · [04 详设](04-router-and-guardrail.md) · [#1](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/1) / [#4](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/4) | 过可用性生死线（12s 检索熔断、清僵尸单、CMDB 纠偏、`τ_cap ≤ 0.45`），尽早埋下黑匣子防每日真现场流失 |
+| **P0-3 · Wave 1** | **评测体系落地与现网 6 跳代码排查/能力实现** | [12 实战手册](12-evaluation-engineering-and-code-audit.md) · [03 详设](03-macro-flywheel-and-release-gate.md) · [#3](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/3) | 先立客观标尺与防过拟合门禁，避免后面知识/Skill/MCP 盲改“修 A 坏 B” |
+| **P0-4 · Wave 1–2** | **MCP 网关加固、错误归一化与白屏安全命令** | [05 详设](05-mcp-gateway-and-sandbox.md) · [#5](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/5) | 消灭高频报错与静默吞空，上线白屏安全日志命令，补齐时间窗参数化支撑离线回放 |
+| **P0-5 · Wave 1–2** | **知识双池隔离、四态提纯与 ContextBase 双写** | [06 详设](06-knowledge-and-contextbase.md) · [10 多引擎共享](10-multi-engine-kb-sharing.md) · [#6](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/6) / [#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10) | 按两周窗口推进 TaurusDB+MySQL 双写试点（Fail-Open + 10s 回切），解决衍生引擎知识饥饿与混池噪声 |
+| **P0-6 · Wave 1–2** | **Anthropic 三级渐进 Skill 治理与 Prompt 瘦身** | [07 详设](07-skill-governance-and-sandbox.md) · [#7](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/7) | 砍掉数万字静态文本，选 1 个主力引擎高频症状域跑通三级渐进样板包 + 反例消融后批量复制 |
+| **P1 · Wave 2–3** | **六大共同底座、影子伴飞与 10s 原子回滚** | [08 详设](08-shared-foundation-and-infra.md) · [#8](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/8) | Wave 1 先落黑匣子与基础追踪，Wave 2–3 固化共享缓存影子伴飞、模型容灾与 GitOps 原子回滚 |
+| **P2 · 后置参考** | **Agent Manager / Core R4 深度重写与全量多 VM 迁流** | 外部参考仓 [`TaurusExpertSystem/docs/r4/`](https://github.com/mamingdi07-dot/TaurusExpertSystem/blob/dev/manager-core-20261116/docs/README.md) | 外部参考实现已就绪，非当前核心攻关重点；按需摘取其中超时/状态机/对账机制，不抢占 P0 主线人力 |
+
+### 2.0.2 整体攻关七要素对照（单点修补 vs 系统解法 vs 双层飞轮）
+
+| 攻关维度 | 系统级工程定义 |
+|---|---|
+| **单点解决能做什么 & 已改进什么** | 单点修补（加 12s 检索超时、修 Top 10 MCP 报错、去输出截断、瘦身单个 Prompt）可快速消除最刺眼的体验硬伤；目前已在外部完成 R4 Manager/Core 参考底座（`TaurusExpertSystem`）、零依赖评测与 5 大 MVL 预制模块（`taurus-eval`）及 ContextBase Skill/检索底座（`RSIXDB/hindsight`）。但单点修补无法防止“改 A 坏 B”过拟合、无法解决故障恢复后无法交互复测，也无法承载多 VM 高可用与多引擎低成本复制。 |
+| **整体系统怎么彻底解决** | 通过**三大机械咬合契约**（`Engine Release Manifest` + `Canonical Trace Bundle v2.1` + `Slice-Fixture & Distill-Compile`）把 R4 运行时底座、统一入口 M0–M3 分流、第 0 秒黑匣子、MCP 安全沙箱、四维分池 ContextBase、三级渐进 Skill 与四层评测总门禁拧成一体。 |
+| **模块小飞轮 vs 整体大飞轮** | **5 类模块小飞轮**（路由/MCP/知识/Skill/运行时）各自用秒级～分钟级定向基准拦截本模块局部退化；**整体大飞轮**负责跨模块 Oracle 反事实定界、全息轨迹与四级参考门禁审计、三集防过拟合消融与活故障共享缓存影子伴飞总门禁，保证整机准确率持续正复利。 |
+
 ### 2.1 目标三大视角全景系统架构图（To-Be）
 
 ```mermaid

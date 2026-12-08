@@ -2,7 +2,7 @@
 
 > 本文件只记录**关键架构与规划里程碑**（单行摘要 + 链接），避免入口文档无限堆积历史段落。
 
-- **2026-12-08**：正式建立干净共享主仓 `taurus-agent-architecture`，完成冷热分离与 Harness 自动化门禁建设；沉淀[现状问题全景分析](../docs/overview/PROBLEM-ANALYSIS.md)（[#11](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/11)）、[核心竞争力全景](../docs/overview/COMPETITIVENESS.md)、[五阶段演进路线](../docs/overview/EVOLUTION.md)、[7 篇核心 ADR](../docs/adr/README.md) 与全套 GitHub 原生 Mermaid 架构/时序/评测图，完成 11 个核心 Issues（`#1`–`#11`）全链互指。
+- **2026-12-08**：建立干净共享主仓 `taurus-agent-architecture` 并完成面向内部落地的工程化升级：原样嵌入 PPT 当前架构与五模块架构图、补齐各模块**优先级排序（P0-1~P0-6 / P1 / P2）与七要素攻关总卡**、新增 **`P0-1` 前端交互/答题模板/三层运营页专册**（[11](../docs/architecture/11-frontend-ux-answer-template-and-ops-portal.md) / [#12](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/12)）与 **`P0-3` 评测实战及现网代码 6 跳排查手册**（[12](../docs/architecture/12-evaluation-engineering-and-code-audit.md)），完成 `#1`–`#12` 全链互指与 Harness CI 门禁。
 - **2026-12-07**：定稿顶层全景架构 v2 深水区强化版（第 0 秒旁路黑匣子 + 四层离线/影子评测 + M0–M3 自适应分流 + 三源四态提纯 + Anthropic 三级渐进披露 Skill + 四步生产实证铁律）；配套 5 大零依赖预制模块在 [`taurus-eval`](https://github.com/zcimon57-svj/taurus-eval) 完成 6 阶段全链路仿真验证（`EXTERNAL_E2E_VERIFIED`）；起草 ContextBase 双写切换两周执行计划（[#10](https://github.com/zcimon57-svj/taurus-agent-architecture/issues/10)）。
 - **2026-12-02**：诊断评测架构升级为「统一过程审计主链 + 多源参考四级门禁 + Q1–Q4 冲突裁决」；同步沉淀四维正交多引擎知识库隔离与受控共享方案（[10-multi-engine-kb-sharing.md](../docs/architecture/10-multi-engine-kb-sharing.md)）。
 - **2026-11-29**：启动两周质量攻坚与评测体系建设，正式拆出零依赖独立评测仓 [`taurus-eval`](https://github.com/zcimon57-svj/taurus-eval) 并形成 6 大模块 21 小项深度任务书。

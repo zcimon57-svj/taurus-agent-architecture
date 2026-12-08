@@ -8,6 +8,20 @@
 
 ---
 
+## 〇、本模块工程攻关七要素总卡（优先级：`P0-6 · Wave 1–2 单点打穿样板 → 全引擎复制`）
+
+| 维度 | 具体工程落点（不讲空话） |
+|---|---|
+| **1. 硬目标（P0-6）** | ① 每引擎收敛至 **6–10 个按症状域组织的粗粒度 Skill**（严禁按事后根因建窄包）；② 严格落地 **Anthropic 三级渐进披露**（`Level 1 ≤ 600t`、`Level 2 SKILL.md ≤ 200 行 / 1500t`、`Level 3 单层 references/`），首轮基础输入瘦身 `≥ 60%`；③ 偏门真经验 100% 无损三向安放（`references/` / 指纹卡 / 护栏情景卡）；④ 所有 Skill 上线必过 **`No-Skill 裸模型基线` + `同症状异根因对抗集 0 负优化`** 消融门禁。 |
+| **2. 历史架构（As-Is）** | 野生 Skill 无版本散落在各引擎容器中；单次发给 Agent 的 Prompt 与静态 Skill 文本膨胀至数万字；每出一次故障就往里硬塞一段特例根因指令和大量开源教科书常识。 |
+| **3. 目标架构（To-Be）** | **「GitOps 版本化 `engine-packs` + ContextBase Governed Skill Space（`TaurusSkillHostAdapter` 支持 `legacy/shadow/active` 10s 回切）」** + **「Anthropic 三级渐进披露规范」** + **「`skill-lint` 静态门禁 + 离线沙箱三集消融门禁」**。 |
+| **4. 遇到过的真实问题** | ① 巨型单文件 Skill 造成严重注意力稀释（Lost-in-the-Middle）与输出截断；② 因果倒置建窄 Skill（如把复制延迟强偏向大表 DDL）引发确认偏置，遇到备机慢盘/1032 报错时反而比裸模型更差；③ 既怕硬塞主干导致过拟合，又怕删掉导致专家踩过的偏门坑丢掉。 |
+| **5. 单点解决能做什么 & 已改进什么** | • **单点可解**：先挑 1 个主力引擎的 1 个高频症状域，把 2 万字臃肿文本瘦身成 `≤ 200 行` 渐进分叉树，3 天内就能直观看到耗时下降与准确率提升。<br>• **单点天花板**：不上 `skill-lint` 和同症状异根因消融门禁，几周后大家为了修新 Case 又会把 `SKILL.md` 改回几千行过拟合巨无霸。<br>• **已改进**：`taurus-eval/taurus_eval/skill_governance.py`（`skill-lint`）与标准样板包 `diagnosing-mysql-replication-lag`（Level 2 仅 591 tokens）已实现并验证；ContextBase `Skill V1.0` 已合主干，`TaurusSkillHostAdapter` 支持 `yank 410` 秒级下架。 |
+| **6. 整体系统怎么彻底解决** | 在 `engine-packs` 仓库配置 CI 强门禁（`skill-lint` 拦截根因命名/诱导词/超长文本/嵌套目录）；内网按 `#10` 挂接 `contextbase-skills-client.whl` 与 `TaurusSkillHostAdapter`；按三向规则把现有几十个野生 Skill 逐个重构收编并跑消融淘汰负优化旧包。 |
+| **7. 本模块小飞轮 vs 整体大飞轮** | • **本模块小飞轮**：每改一个 Skill 就在离线沙箱跑「`With-Skill vs No-Skill` ×（靶向集 + 同症状异根因对抗集）」，保证单包精干、绝不越改越脆；每当底层模型升级，主动复跑裸模型基线做减法。<br>• **整体大飞轮**：接收大飞轮反事实定界定位出的“Skill 漏查分支/过拟合误导”切片，合入后由整体大飞轮在冻结 Holdout 和活故障影子伴飞中做终极签收。 |
+
+---
+
 ## 一、深水区病灶解剖：为什么现网 Skill 会膨胀到 20k 字且出现严重过拟合？
 
 1. **病灶一：因果倒置建窄 Skill（按“事后已知根因”建包，而非“事前可观测症状”建包）**：
